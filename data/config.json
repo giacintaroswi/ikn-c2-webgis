@@ -1,0 +1,221 @@
+{
+ "title": "IKN Tile C2 - Building Inventory & 3D Modelling",
+ "generated": "2026-11-29T19:49:12",
+ "crs_source": "EPSG:32750",
+ "layers": {
+  "aoi": "data/aoi.geojson",
+  "buildings_integrated": "data/buildings_integrated.geojson",
+  "buildings_fused": "data/buildings_fused.geojson",
+  "rejected_polygons": "data/rejected_polygons.geojson",
+  "reference_buildings": "data/reference_buildings.geojson",
+  "grid_density_20m": "data/grid_density_20m.geojson",
+  "road_network": "data/road_network.geojson",
+  "seg_validation_points": "data/seg_validation_points.geojson",
+  "pc_validation_points": "data/pc_validation_points.geojson"
+ },
+ "z_offset": 30,
+ "stats": {
+  "n_buildings": 9,
+  "n_rejected": 3,
+  "total_area_m2": 2984.5,
+  "total_volume_m3": 27302.0,
+  "total_gfa_m2": 7983.2,
+  "mean_h_p95_m": 12.3,
+  "max_h_p95_m": 14.28,
+  "height_class": {
+   ">12 m": 7,
+   "4-8 m": 2
+  },
+  "ihb_class": {
+   "sedang": 7,
+   "tinggi": 2
+  },
+  "density_class": {
+   "tanpa bangunan": 86,
+   "rendah (<20%)": 18,
+   "sedang (20-40%)": 9,
+   "tinggi (40-60%)": 6,
+   "sangat tinggi (>60%)": 2
+  }
+ },
+ "accuracy": {
+  "pc_n_samples": 200.0,
+  "pc_OA_sample": 0.725,
+  "pc_Kappa_sample": 0.6333,
+  "pc_OA_area_weighted": 0.901,
+  "seg_n": 120.0,
+  "seg_OA_sample": 0.8,
+  "seg_Kappa": 0.7333,
+  "seg_OA_area_weighted": 0.7451,
+  "bld_a_segmentasi_orthophoto_pixel_IoU": 0.6313,
+  "bld_a_segmentasi_orthophoto_pixel_precision": 0.8604,
+  "bld_a_segmentasi_orthophoto_pixel_recall": 0.7033,
+  "bld_a_segmentasi_orthophoto_pixel_F1": 0.774,
+  "bld_a_segmentasi_orthophoto_object_F1": 0.667,
+  "bld_b_terintegrasi_filter_pc_pixel_IoU": 0.6498,
+  "bld_b_terintegrasi_filter_pc_pixel_precision": 0.9084,
+  "bld_b_terintegrasi_filter_pc_pixel_recall": 0.6953,
+  "bld_b_terintegrasi_filter_pc_pixel_F1": 0.7877,
+  "bld_b_terintegrasi_filter_pc_object_F1": 0.762,
+  "bld_c_terfusi_2D3D_pixel_IoU": 0.691,
+  "bld_c_terfusi_2D3D_pixel_precision": 0.9092,
+  "bld_c_terfusi_2D3D_pixel_recall": 0.7422,
+  "bld_c_terfusi_2D3D_pixel_F1": 0.8173,
+  "bld_c_terfusi_2D3D_object_F1": 0.762
+ },
+ "metadata": {
+  "ortho_file": "C2_Uji_Segmentasi.tif",
+  "ortho_size_px": "4296 x 4036 x 3 (uint8 RGB)",
+  "ortho_gsd_m": "0.0510",
+  "ortho_crs": "EPSG:32750 WGS 84 / UTM 50S",
+  "ortho_bounds": "466886.968, 9892429.322, 467106.064, 9892635.158",
+  "pc_file": "PointCloud4.las",
+  "pc_points": "10741488",
+  "pc_format": "LAS 1.4 PDRF 8 (RGB+NIR), multi-return 1-5",
+  "pc_crs": "EPSG:32750 (WKT di VLR)",
+  "pc_density_AOI_pts_m2": "32.6",
+  "pc_preprocessing": "strip adjustment ICP (55 jalur) + geser global (+0.60, +0.40) m ke orthophoto",
+  "vertical_datum": "tidak dinyatakan pada metadata LAS; nilai Z dipakai apa adanya (tinggi relatif tidak terpengaruh)"
+ },
+ "lineage": [
+  {
+   "attribute": "bld_id",
+   "derivation": "ID unik BLD_nnn, diurut utara->selatan, barat->timur",
+   "script": "int01_integrate.py"
+  },
+  {
+   "attribute": "geometry, area_m2, perim_m, compactness, centroid_E/N",
+   "derivation": "Poligon bangunan segmentasi OBIA orthophoto (SLIC+RF, pascaproses morfologi)",
+   "script": "seg01_obia.py, seg02_postprocess.py"
+  },
+  {
+   "attribute": "n_pts_all, n_pts_bld, pts_density_m2",
+   "derivation": "Titik LiDAR di dalam poligon; kelas 6 = bangunan",
+   "script": "pc03_classify.py, int01_integrate.py"
+  },
+  {
+   "attribute": "z_ground_m",
+   "derivation": "Median DTM 0.5 m (CSF + densifikasi) di dalam poligon",
+   "script": "pc01_ground_hag.py"
+  },
+  {
+   "attribute": "h_p95_m, h_mean_m, h_median_m",
+   "derivation": "Persentil HAG titik kelas 6 dalam poligon (HAG = Z - DTM)",
+   "script": "pc01, pc03, int01"
+  },
+  {
+   "attribute": "z_roof_p95_m, z_roof_max_m",
+   "derivation": "z_ground + h_p95 ; Z maksimum titik bangunan",
+   "script": "int01_integrate.py"
+  },
+  {
+   "attribute": "volume_m3",
+   "derivation": "Sum(maks HAG titik bangunan per sel 0.5 m) x 0.25 m2",
+   "script": "int01_integrate.py"
+  },
+  {
+   "attribute": "est_floors, gross_floor_area_m2",
+   "derivation": "round(h_median/3.5) - INDIKATIF; luas x est_floors",
+   "script": "int01_integrate.py"
+  },
+  {
+   "attribute": "pc_bld_frac",
+   "derivation": "Fraksi luas poligon yang tertutup sel bangunan point cloud (uji konsistensi 2D-3D)",
+   "script": "int01_integrate.py"
+  },
+  {
+   "attribute": "ground_range_around_m",
+   "derivation": "Rentang p5-p95 elevasi ground pada cincin 1-4 m sekitar bangunan (indikator lereng)",
+   "script": "int01_integrate.py"
+  },
+  {
+   "attribute": "buf_*, buf_canopy3D, canopy_h_mean, IHB, IHB_class",
+   "derivation": "Analisis B: buffer 10 m - fraksi kelas segmentasi 2D & kanopi pohon point cloud",
+   "script": "ana01_spatial.py"
+  },
+  {
+   "attribute": "dist_road_m",
+   "derivation": "Analisis C: jarak ke badan jalan (perkerasan setelah opening r=2.5 m, >=2000 m2)",
+   "script": "ana01_spatial.py"
+  }
+ ],
+ "seg_classes": {
+  "1": [
+   "B",
+   "Bangunan",
+   "#e63946"
+  ],
+  "2": [
+   "P",
+   "Perkerasan",
+   "#8d99ae"
+  ],
+  "3": [
+   "V",
+   "Vegetasi",
+   "#2a9d8f"
+  ],
+  "4": [
+   "T",
+   "Tanah",
+   "#c9a227"
+  ]
+ },
+ "pc_strata": {
+  "B": [
+   "Bangunan",
+   "#e63946"
+  ],
+  "G": [
+   "Ground",
+   "#a47148"
+  ],
+  "V": [
+   "Vegetasi",
+   "#2a9d8f"
+  ],
+  "O": [
+   "Lainnya",
+   "#6c757d"
+  ]
+ },
+ "height_colors": {
+  "<4 m": "#ffe08a",
+  "4-8 m": "#f4a261",
+  "8-12 m": "#e76f51",
+  ">12 m": "#9d0208"
+ },
+ "ihb_colors": {
+  "rendah": "#e9c46a",
+  "sedang": "#90be6d",
+  "tinggi": "#2a9d8f"
+ },
+ "density_colors": {
+  "tanpa bangunan": "#ffffff",
+  "rendah (<20%)": "#fee8c8",
+  "sedang (20-40%)": "#fdbb84",
+  "tinggi (40-60%)": "#e34a33",
+  "sangat tinggi (>60%)": "#b30000"
+ },
+ "seg": {
+  "url": "data/segmentasi.png",
+  "coords": [
+   [
+    116.70238024216442,
+    -0.9713492764220542
+   ],
+   [
+    116.70434942325083,
+    -0.9713492764220542
+   ],
+   [
+    116.70434942325083,
+    -0.9732120640248597
+   ],
+   [
+    116.70238024216442,
+    -0.9732120640248597
+   ]
+  ]
+ }
+}

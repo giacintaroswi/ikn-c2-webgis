@@ -1,0 +1,9 @@
+{
+"type": "FeatureCollection",
+"name": "aoi",
+"crs": { "type": "name", "properties": { "name": "urn:ogc:def:crs:OGC:1.3:CRS84" } },
+"xy_coordinate_resolution": 1e-07,
+"features": [
+{ "type": "Feature", "properties": { "name": "AOI Tile C2", "area_m2": 45097.8 }, "geometry": { "type": "Polygon", "coordinates": [ [ [ 116.7043495, -0.9732117 ], [ 116.7043496, -0.9713495 ], [ 116.7023804, -0.9713493 ], [ 116.7023802, -0.9732115 ], [ 116.7043495, -0.9732117 ] ] ] } }
+]
+}
